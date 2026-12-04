@@ -7,7 +7,7 @@ description: USE FOR getting AI-generated POI text descriptions. Requires POI ID
 
 > **Requires API Key**: Get one at https://api.search.brave.com
 >
-> **Plan**: Included in the **Search** plan. See https://api-dashboard.search.brave.com/app/subscriptions/subscribe
+> **Plan**: Included in the **Search** plan (with `locations` option). See https://api-dashboard.search.brave.com/app/subscriptions/subscribe
 >
 > **Two-step flow**: This endpoint requires POI IDs from a prior search.
 >
@@ -49,7 +49,7 @@ GET https://api.search.brave.com/res/v1/local/descriptions
 
 | Parameter | Type | Required | Default | Description |
 |--|--|--|--|--|
-| `ids` | string[] | **Yes** | — | POI IDs from web search `locations.results[].id` (1-20, repeated: `?ids=a&ids=b`) |
+| `ids` | string[] | **Yes** | — | POI IDs from `local-place-search` or web search `locations.results[].id` (1-20, repeated: `?ids=a&ids=b`) |
 
 ## Response Format
 
@@ -58,7 +58,7 @@ GET https://api.search.brave.com/res/v1/local/descriptions
 | Field | Type | Description |
 |--|--|--|
 | `type` | string | Always `"local_descriptions"` |
-| `results` | array | List of description objects (entries may be `null`) |
+| `results` | array | Description objects in request order; unresolved IDs are omitted (schema also allows `null` entries) |
 | `results[].type` | string | Always `"local_description"` |
 | `results[].id` | string | POI identifier matching the request |
 | `results[].description` | string? | AI-generated markdown description, or `null` if unavailable |
@@ -72,7 +72,7 @@ GET https://api.search.brave.com/res/v1/local/descriptions
     {
       "type": "local_description",
       "id": "loc4CQWMJWLD4VBEBZ62XQLJTGK6YCJEEJDNAAAAAAA=",
-      "description": "### Overview\nA cozy neighborhood cafe known for its **artisanal coffee**..."
+      "description": "Wayfare Tavern is a timeless San Francisco institution and the flagship restaurant of Chef Tyler Florence...\n\n## Culinary Highlights\n\nThe menu anchors itself on celebrated classics..."
     }
   ]
 }
@@ -100,8 +100,8 @@ curl -s "https://api.search.brave.com/res/v1/web/search?q=restaurants+san+franci
 
 ## Notes
 
-- **Always markdown**: Descriptions use `###` headings, bullet lists, **bold**/*italics* — always formatted as markdown
-- **Travel-guide tone**: Typically 200-400 words covering what makes the POI notable
+- **Markdown**: Descriptions are usually formatted as markdown (`##` headings, bullet lists, **bold**); some are plain paragraphs
+- **Travel-guide tone**: Typically 200-300 words covering what makes the POI notable
 - **AI-generated**: Descriptions are AI-generated based on web search context, not sourced from business profiles
 - **Availability**: Not all POIs have descriptions — `description` may be `null`
 - **Max IDs**: Up to 20 IDs per request
