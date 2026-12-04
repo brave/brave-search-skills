@@ -85,9 +85,9 @@ Providing a geographic anchor improves precision. You can use coordinates (`lati
 
 | Parameter | Type | Required | Default | Description |
 |--|--|--|--|--|
-| `radius` | float | No | — | Search radius **bias** around the provided coordinates, in meters. Not a hard cutoff — results may extend beyond it. No upper limit |
+| `radius` | float | No | — | Search radius **bias** around the provided coordinates, in meters (`>= 0`). Not a hard cutoff — results may extend beyond it. No upper limit; omitted means a global bias |
 | `count` | int | No | `20` | Total items returned across **all** buckets (1–100), not just `results` — an address query can spend the whole budget on `addresses`/`streets` |
-| `geoloc` | string | No | — | User geolocation as `<latitude>x<longitude>` (e.g., `40.7128x-74.0060`), used to compute `distance` |
+| `geoloc` | string | No | — | User geolocation as `<latitude>x<longitude>` (e.g., `40.7128x-74.0060`) |
 | `country` | string | No | `US` | Search country (2-letter country code or `ALL`) |
 | `search_lang` | string | No | `en` | Language for search results (2+ char language code) |
 | `ui_lang` | string | No | `en-US` | UI language (locale code, e.g., `en-US`) |
@@ -110,10 +110,10 @@ Providing a geographic anchor improves precision. You can use coordinates (`lati
 | `addresses` | array | List of `AddressResult` objects with `type: "address"` — specific street + number locations |
 | `streets` | array | List of `AddressResult` objects with `type: "street"` — entire streets |
 | `mixed` | array | `ResultReference` ordering hints describing how to interleave the buckets on a SERP |
-| `location` | object? | Resolved location info |
+| `location` | object? | Resolved location info. Omitted entirely for `q`-only requests with no location anchor |
 | `location.coordinates` | [float, float] | `[latitude, longitude]` of the resolved center |
 | `location.name` | string | Resolved location name (e.g., `"Helsinki"`) |
-| `location.country` | string | Two-letter country code (e.g., `"FI"`) |
+| `location.country` | string | Uppercase two-letter country code (e.g., `"FI"`) |
 
 Treat a missing bucket as empty. For typical POI-style queries only `results` is populated, so clients that don't render rich SERPs can ignore the rest — except for address- or street-shaped queries, which can return an empty `results` and put every match in `addresses`/`streets`.
 
@@ -161,9 +161,9 @@ them `CityResult` / `CountryResult` / `RegionResult` / `NeighborhoodResult`.
 |--|--|--|
 | `type` | string | Bucket identifier: `city`, `country`, `region`, or `neighborhood` |
 | `name` | string | Place name |
-| `country` | string | Country code of the place |
+| `country` | string | **Lowercase** two-letter country code (e.g. `us`, `fr`) — unlike `location.country`, which is uppercase |
 | `coordinates` | [float, float] | `[latitude, longitude]` |
-| `thumbnail.src` | string | Primary image URL |
+| `thumbnail` | object | Primary image: `src`, `original`, `alt`, `width`, `height` |
 
 ### AddressResult Fields (`addresses` and `streets`)
 
@@ -177,9 +177,12 @@ Same model is used for both buckets. Items in `addresses` have `type: "address"`
 | `pois` | object[] | `LocationResult` objects located **at** this address/street |
 | `pois_nearby` | object[] | `LocationResult` objects located **nearby** |
 | `zoom_level` | int | Suggested map zoom level (default `15`) |
-| `distance.value` | float? | Distance from the search location |
-| `distance.units` | string? | Distance unit |
+| `distance.value` | float? | Distance from the resolved search location |
+| `distance.units` | string? | Distance unit — always `km` |
 | `postal_address` | object? | `displayAddress`, `streetAddress`, `addressLocality`, `addressRegion`, `country` |
+
+`distance` is populated on `addresses`/`streets` items whenever the request carried a location
+anchor (`latitude`+`longitude` or `location`). It is not returned on `results` items.
 
 ### Mixed Ordering (`mixed`)
 
@@ -262,7 +265,7 @@ For a query that matches a city name, the response additionally surfaces a city 
     {
       "type": "city",
       "name": "San Francisco",
-      "country": "US",
+      "country": "us",
       "coordinates": [37.7749, -122.4194],
       "thumbnail": { "src": "https://example.com/sf.jpg" }
     }

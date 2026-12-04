@@ -1,6 +1,6 @@
 ---
 name: suggest
-description: USE FOR query autocomplete/suggestions. Fast (<100ms). Returns suggested queries as user types. Supports rich suggestions with entity info. Typo-resilient.
+description: USE FOR query autocomplete/suggestions. Fast, low-latency. Returns suggested queries as user types. Supports rich suggestions with entity info. Typo-resilient.
 ---
 
 # Suggest / Autocomplete
@@ -67,23 +67,31 @@ GET https://api.search.brave.com/res/v1/suggest/search
 
 Fields with `null` values are excluded from the response. Non-rich results contain only the `query` field.
 
-### Rich Response Example (`rich=true`)
+### Rich Response Example (`rich=true&count=3`)
 ```json
 {
   "type": "suggest",
-  "query": { "original": "albert" },
+  "query": { "original": "albert einstein" },
   "results": [
     {
       "query": "albert einstein",
       "is_entity": true,
       "title": "Albert Einstein",
-      "description": "German-born theoretical physicist",
+      "description": "German-born theoretical physicist (1879–1955)",
       "img": "https://imgs.search.brave.com/..."
     },
-    { "query": "albert einstein quotes", "is_entity": false }
+    {
+      "query": "albert einstein college of medicine",
+      "is_entity": true,
+      "title": "Albert Einstein College of Medicine",
+      "description": "private medical school in New York City, NY"
+    },
+    { "query": "albert einstein inventions", "is_entity": false }
   ]
 }
 ```
+
+An entity can come back without `img` (second result above).
 
 ## Use Cases
 
@@ -94,6 +102,6 @@ Fields with `null` values are excluded from the response. Non-rich results conta
 
 ## Notes
 
-- **Latency**: Designed for <100ms response times
+- **Latency**: Designed for low-latency responses, fast enough for per-keystroke use
 - **Country/lang**: Hints for suggestion relevance, not strict filters
 - **Typo handling**: Suggestions handle common typos without separate spellcheck

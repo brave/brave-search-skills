@@ -7,7 +7,7 @@
     {
       "name": "brave-search-skills",
       "source": "./",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "description": "Official Brave Search API skills for AI coding agents",
       "strict": false,
       "skills": [
