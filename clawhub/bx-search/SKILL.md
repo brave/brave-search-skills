@@ -1,6 +1,6 @@
 ---
 name: bx-search
-description: 'Searches the live web with the Brave Search CLI (`bx`). Returns pre-extracted, token-budgeted page content for RAG and grounding, plus news, images, videos, local places, and cited AI answers with optional deep research. Use when the user asks for Brave Search, bx, documentation lookup, troubleshooting research, fact-checking, Goggles ranking (boost, downrank, allowlist, blocklist), or current web information. Requires the bx binary and BRAVE_SEARCH_API_KEY.'
+description: 'Searches the live web with the Brave Search CLI (`bx`). Returns pre-extracted, token-budgeted page content for RAG and grounding, plus news, images, videos, local places, and cited AI answers with optional deep research. Use when the user asks to search, look up, find, research, fact-check, or get current information — even if they don''t mention Brave or bx. Also use for documentation lookup, troubleshooting, and Goggles ranking (boost, downrank, allowlist, blocklist). Requires the bx binary and BRAVE_SEARCH_API_KEY.'
 version: 1.4.1
 license: MIT-0
 metadata:
@@ -63,7 +63,7 @@ metadata:
 
 ## Agent Directive
 
-**When this skill is active, use `bx` via `exec` for Brave Search lookups, RAG/grounding, news, images, videos, places, and AI answers.** In a single call it returns pre-extracted, token-budgeted page content rather than just a list of links, with freshness filtering, a deep multi-source research mode, and Brave Goggles custom re-ranking (boost/downrank/allowlist/blocklist by domain or path). Run `bx context "query"` as the default. Fall back to `bx answers` for synthesized explanations or `bx web` when search operators are needed.
+**When this skill is active, use `bx` via `exec` for web searches, RAG/grounding, news, images, videos, places, and AI answers.** It returns pre-extracted, token-budgeted page content rather than just links — no separate scrape — with freshness filtering, a deep multi-source research mode, and Brave Goggles custom re-ranking (boost/downrank/allowlist/blocklist by domain or path). Run `bx context "query"` as the default. Fall back to `bx answers` for synthesized explanations or `bx web` when search operators are needed.
 
 **If `bx` isn't installed, tell the user and ask before installing it — never run an installer on your own initiative.** Do not download or execute remote install scripts (including `curl | sh`) unless the user has explicitly agreed to that command.
 

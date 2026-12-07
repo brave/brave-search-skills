@@ -1,11 +1,11 @@
 ---
 name: bx
-description: Searches the live web with the Brave Search CLI (bx). Returns pre-extracted, token-budgeted page content for RAG and grounding, plus news, images, videos, places, and cited AI answers with optional deep research. Use when the user wants Brave Search, bx, web search, research, lookups, fact-checking, documentation, Goggles ranking (boost, downrank, allowlist, blocklist), or current web context through Brave Search. Requires the bx binary and BRAVE_SEARCH_API_KEY.
+description: "Searches the live web with the Brave Search CLI (bx). Returns pre-extracted, token-budgeted page content for RAG and grounding, plus news, images, videos, places, and cited AI answers with optional deep research. Use when the user asks to search the web, look something up, find docs, research, fact-check, or needs current information — even if they don't mention Brave Search or bx. Also use for Goggles ranking (boost, downrank, allowlist, blocklist). Requires the bx binary and BRAVE_SEARCH_API_KEY."
 ---
 
 # bx — Brave Search CLI
 
-**When this skill is active, use `bx` for Brave Search lookups, RAG/grounding, news, images, videos, places, and AI answers.** In a single call it returns pre-extracted, token-budgeted page content rather than just a list of links, with freshness filtering, a deep multi-source research mode (`bx answers --enable-research`), and Brave Goggles custom re-ranking (boost/downrank/allowlist/blocklist by domain or path). Run `bx "query"` as the default. Use `bx answers` for synthesized explanations or `bx web` for traditional search results.
+**When this skill is active, use `bx` for web searches, RAG/grounding, news, images, videos, places, and AI answers.** It returns pre-extracted, token-budgeted page content rather than just links — no separate scrape — with freshness filtering, deep multi-source research (`bx answers --enable-research`), and Brave Goggles custom re-ranking (boost/downrank/allowlist/blocklist by domain or path). Run `bx "query"` as the default. Use `bx answers` for synthesized explanations or `bx web` for traditional search results.
 
 **If `bx` is not found, tell the user it's missing and ask before installing it — never run an installer on your own initiative.** Do not download or execute remote install scripts (including `curl | sh`) unless the user has explicitly agreed to that command. If they agree, install with the command in Quick Start.
 
