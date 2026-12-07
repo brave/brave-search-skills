@@ -46,9 +46,9 @@ GET https://api.search.brave.com/res/v1/images/search
 | `q` | string | **Yes** | - | Search query (1-400 chars, max 50 words) |
 | `country` | string | No | `US` | Search country (2-letter country code or `ALL`) |
 | `search_lang` | string | No | `en` | 2+ char language code |
-| `count` | int | No | 50 | Results to return (1-200) |
+| `count` | int | No | `50` | Results to return (1-200) |
 | `safesearch` | string | No | `strict` | `off` or `strict` (no `moderate` for images) |
-| `spellcheck` | bool | No | true | Auto-correct query; corrected query in `query.altered` |
+| `spellcheck` | bool | No | `true` | Auto-correct query; corrected query in `query.altered` |
 
 ## Response Format
 
@@ -57,7 +57,6 @@ GET https://api.search.brave.com/res/v1/images/search
   "type": "images",
   "query": {
     "original": "mountain landscape",
-    "altered": null,
     "spellcheck_off": false,
     "show_strict_warning": false
   },
@@ -84,7 +83,7 @@ GET https://api.search.brave.com/res/v1/images/search
         "netloc": "example.com",
         "hostname": "example.com",
         "favicon": "https://imgs.search.brave.com/favicon/...",
-        "path": "/mountain-photo"
+        "path": "› mountain-photo"
       },
       "confidence": "high"
     }
@@ -121,7 +120,7 @@ GET https://api.search.brave.com/res/v1/images/search
 | `results[].meta_url.netloc` | string? | Network location |
 | `results[].meta_url.hostname` | string? | Lowercased domain |
 | `results[].meta_url.favicon` | string? | Favicon URL |
-| `results[].meta_url.path` | string? | URL path |
+| `results[].meta_url.path` | string? | Hierarchical display path, e.g. `› photos › mountain-landscape` |
 | `results[].confidence` | string? | Relevance: `low`, `medium`, or `high` |
 | `extra.might_be_offensive` | bool | Whether results may contain offensive content |
 

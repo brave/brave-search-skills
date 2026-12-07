@@ -67,7 +67,8 @@ POST https://api.search.brave.com/res/v1/news/search
 | `extra_snippets` | bool | No | - | Up to 5 additional excerpts per result |
 | `goggles` | string or array | No | - | Custom ranking filter (URL or inline; repeat param for multiple) |
 | `operators` | bool | No | `true` | Apply search operators |
-| `include_fetch_metadata` | bool | No | `false` | Include fetch timestamps in results |
+| `operators_fallback` | bool | No | `false` | Try relaxed operator matching first, falling back to the original results if no matches succeed |
+| `include_fetch_metadata` | bool | No | `false` | Adds `fetched_content_timestamp` to each result |
 
 ### Freshness Values
 
@@ -85,27 +86,28 @@ POST https://api.search.brave.com/res/v1/news/search
 {
   "type": "news",
   "query": {
-    "original": "space exploration"
+    "original": "space exploration",
+    "spellcheck_off": false,
+    "show_strict_warning": false
   },
   "results": [
     {
       "type": "news_result",
       "title": "New Developments in Space Exploration",
-      "url": "https://news.example.com/space-exploration",
+      "url": "https://www.news.example.com/science/space-exploration",
       "description": "Recent missions have advanced our understanding of...",
       "age": "2 hours ago",
       "page_age": "2026-01-15T14:30:00",
-      "page_fetched": "2026-01-15T15:00:00Z",
       "meta_url": {
         "scheme": "https",
         "netloc": "news.example.com",
-        "hostname": "news.example.com",
-        "favicon": "https://imgs.search.brave.com/favicon/news.example.com",
-        "path": "/space-exploration"
+        "hostname": "www.news.example.com",
+        "favicon": "https://imgs.search.brave.com/...",
+        "path": "› science  › space-exploration"
       },
       "profile": {
         "name": "Example Outlet",
-        "url": "https://news.example.com/space-exploration"
+        "url": "https://www.news.example.com/science/space-exploration"
       },
       "thumbnail": {
         "src": "https://imgs.search.brave.com/..."
@@ -121,7 +123,7 @@ POST https://api.search.brave.com/res/v1/news/search
 |--|--|--|
 | `type` | string | Always `"news"` |
 | `query.original` | string | The original search query |
-| `query.altered` | string? | Spellcheck-corrected query (if changed) |
+| `query.altered` | string? | Spellcheck-corrected query (present only when the query was changed) |
 | `query.cleaned` | string? | Cleaned/normalized query from spellchecker |
 | `query.spellcheck_off` | bool? | Whether spellcheck was disabled |
 | `query.show_strict_warning` | bool? | True if strict safesearch blocked results |
@@ -137,11 +139,12 @@ POST https://api.search.brave.com/res/v1/news/search
 | `results[].page_age` | string? | Publication date from source (ISO datetime) |
 | `results[].page_fetched` | string? | When page was last fetched (ISO datetime) |
 | `results[].fetched_content_timestamp` | int? | Fetch timestamp (only with `include_fetch_metadata=true`) |
+| `results[].search_operators_fallback` | bool? | Whether the result came from the operators fallback (relaxed match or operators ignored). Only present when the query contains operators |
 | `results[].meta_url.scheme` | string? | URL protocol scheme |
-| `results[].meta_url.netloc` | string? | Network location |
-| `results[].meta_url.hostname` | string? | Lowercased domain name |
+| `results[].meta_url.netloc` | string? | Display host — the hostname with a leading `www.` stripped |
+| `results[].meta_url.hostname` | string? | Full lowercased host, e.g. `www.space.com` |
 | `results[].meta_url.favicon` | string? | Favicon URL |
-| `results[].meta_url.path` | string? | URL path |
+| `results[].meta_url.path` | string? | Hierarchical display path, e.g. `› science  › space-exploration` — not a URL path |
 | `results[].thumbnail.src` | string | Served thumbnail URL |
 | `results[].thumbnail.original` | string? | Original thumbnail URL |
 | `results[].extra_snippets` | list[str]? | Up to 5 additional excerpts per result |

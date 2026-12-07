@@ -292,7 +292,7 @@ See the full list of compatible agents at [agentskills.io](https://agentskills.i
 | **[local-place-search](skills/local-place-search/SKILL.md)** | Standalone place/POI search by coordinates or location string | `/res/v1/local/place_search` | Maps, "nearby", travel planning |
 | **[local-pois](skills/local-pois/SKILL.md)** | Local business/POI details (ratings, hours, contact) | `/res/v1/local/pois` | Business info from POI IDs |
 | **[local-descriptions](skills/local-descriptions/SKILL.md)** | AI-generated POI text descriptions | `/res/v1/local/descriptions` | POI summaries from POI IDs |
-| **[suggest](skills/suggest/SKILL.md)** | Query autocomplete (<100ms response) | `/res/v1/suggest/search` | Search UX, query expansion |
+| **[suggest](skills/suggest/SKILL.md)** | Query autocomplete (low-latency, per-keystroke) | `/res/v1/suggest/search` | Search UX, query expansion |
 | **[spellcheck](skills/spellcheck/SKILL.md)** | Spell correction for query cleanup | `/res/v1/spellcheck/search` | Query preprocessing |
 
 ## Quick Start

@@ -68,12 +68,14 @@ POST https://api.search.brave.com/res/v1/web/search
 | `offset` | int | No | `0` | Page offset for pagination (0-9) |
 | `safesearch` | string | No | `moderate` | Adult content filter (`off`/`moderate`/`strict`) |
 | `freshness` | string | No | - | Time filter (`pd`/`pw`/`pm`/`py` or date range) |
-| `text_decorations` | bool | No | `true` | Include highlight markers |
+| `text_decorations` | bool | No | `true` | Wrap query terms in `<strong>` in `description` |
 | `spellcheck` | bool | No | `true` | Auto-correct query |
 | `result_filter` | string | No | - | Filter result types (comma-separated) |
 | `goggles` | string | No | - | Custom ranking filter (URL or inline) |
+| `goggles_id` | string | No | - | **Deprecated** hosted-Goggle URL; use `goggles` |
 | `extra_snippets` | bool | No | - | Get up to 5 extra snippets per result |
 | `operators` | bool | No | `true` | Apply search operators |
+| `operators_fallback` | bool | No | `false` | Try relaxed operator matching first, falling back to the original results if no matches succeed |
 | `units` | string | No | - | Measurement units (`metric`/`imperial`) |
 | `enable_rich_callback` | bool | No | `false` | Enable rich 3rd party data callback |
 | `include_fetch_metadata` | bool | No | `false` | Include `fetched_content_timestamp` on results |
@@ -127,14 +129,16 @@ For location-aware results, add these headers. **Lat/Long is sufficient** when c
 | `query.spellcheck_off` | bool? | Whether spellcheck was disabled |
 | `query.more_results_available` | bool | Whether more pages exist |
 | `query.show_strict_warning` | bool? | True if strict safesearch blocked adult results |
-| `query.search_operators` | object? | Applied search operators (`applied`, `cleaned_query`, `sites`) |
+| `query.search_operators` | object? | Applied search operators (`applied`, `cleaned_query`, `sites`); only present when `operators=true` and the query contains one |
+| `query.related_queries` | list[str]? | Related queries for the query |
 | `web.type` | string | Always `"search"` |
 | `web.results[].title` | string | Page title |
 | `web.results[].url` | string | Page URL |
-| `web.results[].description` | string? | Snippet/description text |
+| `web.results[].description` | string? | Snippet/description text (`<strong>`-wrapped terms unless `text_decorations=false`) |
 | `web.results[].age` | string? | Human-readable age (e.g., "2 days ago") |
 | `web.results[].language` | string? | Content language code |
 | `web.results[].meta_url` | object | URL components (`scheme`, `netloc`, `hostname`, `path`) |
+| `web.results[].meta_url.path` | string | **Display breadcrumb**, not the URL path — segments joined by `›` (e.g. `"› moin  › WebFrameworks.html"`). Parse `url` for the real path |
 | `web.results[].thumbnail` | object? | Thumbnail (`src`, `original`) |
 | `web.results[].thumbnail.original` | string? | Original full-size image URL |
 | `web.results[].thumbnail.logo` | bool? | Whether the thumbnail is a logo |
@@ -160,8 +164,9 @@ For location-aware results, add these headers. **Lat/Long is sufficient** when c
 | `web.results[].review` | object? | Review data |
 | `web.results[].content_type` | string? | Content type classification |
 | `web.results[].fetched_content_timestamp` | int? | Fetch timestamp (with `include_fetch_metadata=true`) |
-| `web.mutated_by_goggles` | bool | Whether results were re-ranked by Goggles |
+| `web.results[].search_operators_fallback` | bool? | Whether the result came from the operators fallback (relaxed match or operators ignored). Only present when the query contains operators |
 | `web.family_friendly` | bool | Whether results are family-friendly |
+| `discussions.mutated_by_goggles`, `news.mutated_by_goggles`, `videos.mutated_by_goggles` | bool | Whether that block was re-ranked by Goggles. **Not present on `web`** |
 | `mixed` | object? | Preferred display order (see Mixed Response below) |
 | `discussions.results[]` | array? | Forum discussion clusters |
 | `discussions.results[].data.forum_name` | string? | Forum/community name |
@@ -185,7 +190,11 @@ For location-aware results, add these headers. **Lat/Long is sufficient** when c
     "original": "python frameworks",
     "altered": "python web frameworks",
     "spellcheck_off": false,
-    "more_results_available": true
+    "more_results_available": true,
+    "related_queries": [
+      "python frameworks for ai",
+      "best python frameworks"
+    ]
   },
   "web": {
     "type": "search",
@@ -200,7 +209,8 @@ For location-aware results, add these headers. **Lat/Long is sufficient** when c
           "scheme": "https",
           "netloc": "example.com",
           "hostname": "example.com",
-          "path": "/python-frameworks"
+          "favicon": "https://imgs.search.brave.com/...",
+          "path": "› guides  › python-frameworks"
         },
         "thumbnail": {
           "src": "https://...",
@@ -272,13 +282,15 @@ Goggles let you **re-rank search results** — boost trusted sources, suppress S
 | Method | Example |
 |--|--|
 | **Hosted** | `--data-urlencode "goggles=https://raw.githubusercontent.com/brave/goggles-quickstart/main/goggles/rust_programming.goggle"` |
-| **Inline** | `--data-urlencode 'goggles=$discard\n$site=example.com'` |
+| **Inline** | `--data-urlencode $'goggles=$discard\n$site=example.com'` |
 
 > **Hosted** goggles must be on GitHub/GitLab, include `! name:`, `! description:`, `! author:` headers, and be registered at https://search.brave.com/goggles/create. **Inline** rules need no registration.
 
-**Syntax**: Rules start with `$` + comma-separated options. **Actions** (pick one): `discard`, `boost[=N]`, `downrank[=N]` — N is an integer 1–10. **Site filter**: `site=DOMAIN`. Example: `$site=example.com,boost=3`. Separate rules with `\n` (`%0A`).
+**Syntax**: Rules start with `$` + comma-separated options. **Actions** (pick one): `discard`, `boost[=N]`, `downrank[=N]` — N is an integer 1–10. **Site filter**: `site=DOMAIN`. Example: `$site=example.com,boost=3`.
 
-**Allow list**: `$discard\n$site=docs.python.org\n$site=developer.mozilla.org` — **Block list**: `$discard,site=pinterest.com\n$discard,site=quora.com`
+> **Separator trap**: rules must be separated by a **real newline** (`%0A` when hand-encoding, `$'...\n...'` in bash). A literal backslash-`n` is accepted with HTTP 200 but the Goggle silently has no effect.
+
+**Allow list** (one rule per line): `$discard` then `$site=docs.python.org` then `$site=developer.mozilla.org` — **Block list**: `$discard,site=pinterest.com` then `$discard,site=quora.com`
 
 **Resources**: [Discover](https://search.brave.com/goggles/discover) · [Syntax](https://search.brave.com/help/goggles) · [Quickstart](https://github.com/brave/goggles-quickstart)
 
