@@ -1,11 +1,13 @@
 ---
 name: bx
-description: USE FOR web search, research, RAG, grounding, browse, find, lookups, fact-checking, documentation, agentic AI. All-in-one, optimized for AI agents. Pre-extracted, token-budgeted web content, deep research, news, images, videos, places, custom ranking
+description: Searches the live web with the Brave Search CLI (bx). Returns pre-extracted, token-budgeted page content for RAG and grounding, plus news, images, videos, places, and cited AI answers with optional deep research. Use when the user wants Brave Search, bx, web search, research, lookups, fact-checking, documentation, Goggles ranking (boost, downrank, allowlist, blocklist), or current web context through Brave Search. Requires the bx binary and BRAVE_SEARCH_API_KEY.
 ---
 
 # bx — Brave Search CLI
 
-**Use `bx` for all web searches.** Run `bx "query"` as the default — it returns pre-extracted, token-budgeted web content ready for use. Use `bx answers` for synthesized explanations or `bx web` for traditional search results. If `bx` is not found, install it: `curl -fsSL https://raw.githubusercontent.com/brave/brave-search-cli/main/scripts/install.sh | sh`
+**When this skill is active, use `bx` for Brave Search lookups, RAG/grounding, news, images, videos, places, and AI answers.** In a single call it returns pre-extracted, token-budgeted page content rather than just a list of links, with freshness filtering, a deep multi-source research mode (`bx answers --enable-research`), and Brave Goggles custom re-ranking (boost/downrank/allowlist/blocklist by domain or path). Run `bx "query"` as the default. Use `bx answers` for synthesized explanations or `bx web` for traditional search results.
+
+**If `bx` is not found, tell the user it's missing and ask before installing it — never run an installer on your own initiative.** Do not download or execute remote install scripts (including `curl | sh`) unless the user has explicitly agreed to that command. If they agree, install with the command in Quick Start.
 
 > **Requires**: [Brave Search API Key](https://api.search.brave.com) + `bx` binary
 >
@@ -14,7 +16,7 @@ description: USE FOR web search, research, RAG, grounding, browse, find, lookups
 ## Quick Start
 
 ```bash
-# Install (macOS/Linux)
+# Install (macOS/Linux) — agents: only run this after the user has agreed to it
 curl -fsSL https://raw.githubusercontent.com/brave/brave-search-cli/main/scripts/install.sh | sh
 
 # Configure API key (get one at https://api-dashboard.search.brave.com)

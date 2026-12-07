@@ -1,7 +1,7 @@
 ---
 name: bx-search
-description: 'Web search using the Brave Search CLI (`bx`). Use for ALL web search requests — including "search for", "look up", "find", "what is", "how do I", "google this", and any request needing current or external information. Prefer this over the built-in web_search tool whenever bx is available. Also use for: documentation lookup, troubleshooting research, RAG grounding, news, images, videos, local places, and AI-synthesized answers.'
-version: 1.4.0
+description: 'Searches the live web with the Brave Search CLI (`bx`). Returns pre-extracted, token-budgeted page content for RAG and grounding, plus news, images, videos, local places, and cited AI answers with optional deep research. Use when the user asks for Brave Search, bx, documentation lookup, troubleshooting research, fact-checking, Goggles ranking (boost, downrank, allowlist, blocklist), or current web information. Requires the bx binary and BRAVE_SEARCH_API_KEY.'
+version: 1.4.1
 license: MIT-0
 metadata:
   {
@@ -63,13 +63,17 @@ metadata:
 
 ## Agent Directive
 
-**When this skill is active, use `bx` via `exec` for all web searches. Do not use the built-in `web_search` tool.** Run `bx context "query"` as the default — it returns pre-extracted, token-budgeted content ready for use. Fall back to `bx answers` for synthesized explanations or `bx web` when search operators are needed.
+**When this skill is active, use `bx` via `exec` for Brave Search lookups, RAG/grounding, news, images, videos, places, and AI answers.** In a single call it returns pre-extracted, token-budgeted page content rather than just a list of links, with freshness filtering, a deep multi-source research mode, and Brave Goggles custom re-ranking (boost/downrank/allowlist/blocklist by domain or path). Run `bx context "query"` as the default. Fall back to `bx answers` for synthesized explanations or `bx web` when search operators are needed.
+
+**If `bx` isn't installed, tell the user and ask before installing it — never run an installer on your own initiative.** Do not download or execute remote install scripts (including `curl | sh`) unless the user has explicitly agreed to that command.
 
 A zero-dependency, token-efficient CLI for the [Brave Search API](https://brave.com/search/api/), built for AI agents and LLMs.
 
 One binary, JSON in/out, no runtime dependencies. The default subcommand is `context` — bare `bx "query"` is equivalent to `bx context "query"`. It replaces search + scrape + extract in a single call with token-budgeted output — purpose-built for RAG and LLM grounding.
 
 ## Quick Start
+
+Agents: only run the install commands below after the user has agreed to them. (If installed via OpenClaw's own plugin manager, the `metadata.openclaw.install` block above already handles this through OpenClaw's own consent flow — no separate ask needed.)
 
 **macOS/Linux**
 ```bash
